@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `syncTabs` with `syncUrl`: another tab's change is now followed. The scenario keys in
+  this tab's address bar used to outrank it, so the change was ignored.
+- An empty number in a query string (`?seats=`) is ignored instead of read as 0.
+- No `useLayoutEffect` warning when the provider renders on the server under React 18.
+
 ## 0.13.0
 
 The first release on npm: 0.12.0 was never published, so its changes below ship

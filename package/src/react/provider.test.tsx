@@ -215,4 +215,22 @@ describe("several providers and tabs", () => {
     })
     expect(screen.getByTestId("journey").textContent).toBe("keyMade")
   })
+
+  it("follows another tab with syncTabs and syncUrl together", async () => {
+    render(
+      <ScenarioProvider machine={sample} storageKey="tabs-url-v1" enabled syncTabs syncUrl>
+        <Grab />
+      </ScenarioProvider>
+    )
+    act(() => handle!.go("journey", "keyMade"))
+    await act(() => new Promise((r) => requestAnimationFrame(() => r(null))))
+    expect(new URLSearchParams(window.location.search).get("journey")).toBe("keyMade")
+    act(() => {
+      window.localStorage.setItem("tabs-url-v1", JSON.stringify({ machines: { journey: "requestIn" } }))
+      window.dispatchEvent(new StorageEvent("storage", { key: "tabs-url-v1" }))
+    })
+    expect(screen.getByTestId("journey").textContent).toBe("requestIn")
+    await act(() => new Promise((r) => requestAnimationFrame(() => r(null))))
+    expect(new URLSearchParams(window.location.search).get("journey")).toBe("requestIn")
+  })
 })
