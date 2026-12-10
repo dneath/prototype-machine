@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
+import { compile } from "./machine"
 import { sample } from "./machine.test"
 import {
   clearStorage,
@@ -145,5 +146,14 @@ describe("precedence", () => {
 
   it("starts from the config's defaults with no layers at all", () => {
     expect(resolve(sample, [])).toEqual(sample.initial())
+  })
+})
+
+describe("an empty number in a query string", () => {
+  it("is ignored rather than read as zero", () => {
+    const m = compile({ fields: { seats: { type: "number", label: "Seats", default: 3 } } })
+    expect(fromSearch(m, "?seats=")).toEqual({})
+    expect(fromSearch(m, "?seats=%20")).toEqual({})
+    expect(fromSearch(m, "?seats=0")).toEqual({ fields: { seats: 0 } })
   })
 })

@@ -28,6 +28,7 @@ function decodeField(
       if (raw === FALSE || raw === "false" || raw === "off") return false
       return undefined
     case "number": {
+      if (raw.trim() === "") return undefined
       const n = Number(raw)
       return Number.isFinite(n) ? n : undefined
     }

@@ -226,13 +226,20 @@ function useProvider(
     if (!syncTabs) return
     const onStorage = (event: StorageEvent) => {
       if (event.key !== storageKey) return
+      /* The other tab's save wins. Our keys in the address bar would outrank
+         it, so drop them; with syncUrl they are written back once it lands. */
+      const search = window.location.search
+      if (hasScenarioParams(m, search)) {
+        const url = window.location.pathname + mergeSearch(m, search, null) + window.location.hash
+        window.history.replaceState(window.history.state, "", url)
+      }
       setEdits({})
       initialEdits.current = editsRef.current
       setUrlVersion((v) => v + 1)
     }
     window.addEventListener("storage", onStorage)
     return () => window.removeEventListener("storage", onStorage)
-  }, [syncTabs, storageKey, setEdits])
+  }, [syncTabs, m, storageKey, setEdits])
 
   React.useEffect(() => {
     const flush = () => pending.current?.()
@@ -430,7 +437,7 @@ function useProvider(
   ])
 
   const store = React.useState(createStore)[0]
-  React.useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     store.publish(context)
   }, [store, context])
   if (!store.ready) store.seed(context)
